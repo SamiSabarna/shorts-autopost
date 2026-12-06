@@ -1,0 +1,26 @@
+{
+  "timezone": "Europe/London",
+  "max_posts_per_run": 2,
+  "max_attempts": 3,
+  "keep_staged_hours": 24,
+  "delete_release_after_days": 2,
+  "channels": {
+    "main": {
+      "name": "My channel",
+      "platforms": ["youtube", "instagram", "facebook", "tiktok"],
+      "slots": ["13:00", "17:00", "21:00"],
+      "cover_ms": 1000,
+      "youtube": {
+        "language": "en",
+        "category_id": "22",
+        "privacy": "public",
+        "notify_subscribers": true
+      },
+      "buffer": {
+        "instagram": "PASTE_BUFFER_CHANNEL_ID",
+        "facebook": "PASTE_BUFFER_CHANNEL_ID",
+        "tiktok": "PASTE_BUFFER_CHANNEL_ID"
+      }
+    }
+  }
+}

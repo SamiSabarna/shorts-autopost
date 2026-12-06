@@ -1,0 +1,70 @@
+# Posts every due video in queue.json.
+#
+# GitHub may delay scheduled runs, or skip them when it is busy, so this runs every 15 minutes and any overdue post
+# goes out on the next run. For posts on the minute, also call this workflow from an external scheduler
+# (docs/triggers.md). Three jobs:
+#   stage   finds the due rows and, if Buffer has to fetch a video, builds the Pages site with those videos
+#   deploy  publishes that site to GitHub Pages
+#   post    uploads to YouTube, asks Buffer to post to Instagram / Facebook / TikTok, and commits queue.json
+name: publish
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit queue.json and delete posted videos' releases
+  pages: write      # deploy the staged videos
+  id-token: write   # required by actions/deploy-pages
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+      pages: ${{ steps.due.outputs.pages }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: due
+        run: python publish.py --due | tee -a "$GITHUB_OUTPUT"
+      - if: steps.due.outputs.pages == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ steps.due.outputs.due }}
+        run: python publish.py --stage --ids "$IDS"
+      - if: steps.due.outputs.pages == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: stage
+    if: needs.stage.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
+
+  post:
+    needs: [stage, deploy]
+    if: always() && needs.stage.result == 'success' && needs.stage.outputs.due != '' && needs.deploy.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+          IDS: ${{ needs.stage.outputs.due }}
+        run: python publish.py --post --ids "$IDS"
