@@ -2,7 +2,7 @@
 
 **Post your short videos to YouTube Shorts, Instagram Reels, Facebook Reels and TikTok on a schedule: from a GitHub repository, for free, with your computer switched off.**
 
-[![tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
+[![tests](https://github.com/SamiSabarna/shorts-autopost/actions/workflows/tests.yml/badge.svg)](https://github.com/SamiSabarna/shorts-autopost/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
